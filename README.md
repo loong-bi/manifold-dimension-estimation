@@ -3,7 +3,7 @@
 This repository contains the Python code used in the following research articles:
 
 - **Manifold Dimension Estimation: An Empirical Study**
-- **Beyond PCA: Manifold Dimension Estimation via Local Graph Structure**
+- **Manifold Dimension Estimation via Local Graph Structure**
 
 The code implements various algorithms and tools for estimating the intrinsic dimension of data lying on a manifold, including curvature-aware methods.
 
@@ -29,7 +29,7 @@ The code implements various algorithms and tools for estimating the intrinsic di
    *Bi, Zelong and Pierre Lafaye de Micheaux*  
    [Link or DOI]
 
-2. **Beyond PCA: Manifold Dimension Estimation via Local Graph Structure**  
+2. **Manifold Dimension Estimation via Local Graph Structure**  
    *Bi, Zelong and Pierre Lafaye de Micheaux*  
    [Link or DOI]
 
