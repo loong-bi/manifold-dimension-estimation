@@ -918,7 +918,10 @@ class CosSinSampler:
         self.translation = np.zeros(2*d)
 
         # Estimate upper bound of Jacobian norm for rejection sampling
-        self.Jmax = 4 * np.pi * (abs(R) + abs(r) * (1 + abs(k))) ** d
+        self.Jmax = (
+            2 * np.pi *
+            np.sqrt((abs(R) + abs(r))**2 + (abs(r * k))**2)
+        ) ** d
 
     def embedding(self, X):
         X = np.asarray(X)
@@ -1539,13 +1542,13 @@ class SwissRollSampler:
         """
         Jacobian of the inverse map for the Swiss roll parametrization.
         """
-        Js = theta[:, 0] ** 2
+        Js = np.sqrt(1 + theta[:, 0]**2)
         return Js
 
     def sample(self, M=None, uniform=True):
         if M is None:
             if uniform:
-                M = self.f_uniform_density(None) / (self.b - self.a) / (self.v2 - self.v1) * 1.1  # heuristic
+                M = np.sqrt(1 + max(a**2, b**2)) * 1.1
             else:
                 M = 1
 
