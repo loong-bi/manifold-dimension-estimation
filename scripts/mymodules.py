@@ -436,6 +436,8 @@ def compute_q_dimension_raw(k, data, indices, K, p):
 def process_q_batch_raw(batch_indices, data, indices, K, p):
     return [compute_q_dimension_raw(k, data, indices, K, p) for k in batch_indices]
 
+# Quadratic-embedding estimator (QE). Sanity check on S^2: SphereSampler(n=1000, d=2, p=5).sample_fast(),
+# K=50 -> expect ~2..
 def q_estimator_parallel_v13(p, n, K, sample, n_jobs=-1, batch_size=None, num_neighborhoods=100):
     data = sample
     knn_model = NearestNeighbors(n_neighbors=K + 1, algorithm='auto', n_jobs=n_jobs)
@@ -571,6 +573,7 @@ def compute_dimension_tls(k, data, indices, K, p):
 def process_tls(batch_indices, data, indices, K, p):
     return [compute_dimension_tls(k, data, indices, K, p) for k in batch_indices]
 
+# TLS estimator (v14: largest relative RSS drop). Same sanity check as QE: S^2 in R^5, K=50.
 def tls_estimator_parallel_v13(p, n, K, sample, n_jobs=-1, batch_size=None, num_neighborhoods=100):
     data = sample
     knn_model = NearestNeighbors(n_neighbors=K + 1, algorithm='auto', n_jobs=n_jobs)
@@ -790,7 +793,7 @@ def CAPCA(p, n, K, sample):
 
     return np.mean(dimensions)
 
-
+# Reference sampler. Prefer sample_fast() (exact uniform sampling on S^d via skdim).
 class SphereSampler:
     def __init__(self, n=1500, d=2, p=3, R=1, sigma=0.0, seed=None):
         self.n = n
