@@ -376,7 +376,16 @@ def l_estimator_parallel_v13(p, n, K, sample, n_jobs=-1, batch_size=None, num_ne
     # final_dimension = int(round(final_dimension))
     
     return final_dimension
-
+    
+# Note on the neighborhood size:
+# In this implementation, K denotes the total number of local
+# observations, including the center point, whereas in the
+# manuscript, K denotes the number of neighbors excluding the
+# center point. Thus, K in the code corresponds to K + 1 in
+# the manuscript. The numerical values of K used in the
+# experiments are not explicitly reported in the manuscript.
+# We retain the original implementation's convention for
+# reproducibility.
 # quadratic embedding
 def compute_q_dimension_raw(k, data, indices, K, p):
     
@@ -437,7 +446,7 @@ def q_estimator_parallel_v13(p, n, K, sample, n_jobs=-1, batch_size=None, num_ne
     knn_model.fit(data)
     _, indices = knn_model.kneighbors(data)
 
-    if K <= p * (p - 1) / 2 + 1: # we need K - (p - 1)p/2 - 1 > 0
+    if K <= p * (p + 1) / 2: # Require K > p * (p + 1) / 2
         val = (-1 + math.sqrt(1 + 8 * K)) / 2
         if val.is_integer():
             p = int(val) - 1
@@ -572,7 +581,7 @@ def tls_estimator_parallel_v13(p, n, K, sample, n_jobs=-1, batch_size=None, num_
     knn_model.fit(data)
     _, indices = knn_model.kneighbors(data)
 
-    if K <= p * (p - 1) / 2 + 1: # we need K - (p - 1)p/2 - 1 > 0
+    if K <= p * (p + 1) / 2:
         val = (-1 + math.sqrt(1 + 8 * K)) / 2
         if val.is_integer():
             p = int(val) - 1
