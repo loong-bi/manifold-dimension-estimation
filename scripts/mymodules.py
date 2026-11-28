@@ -379,11 +379,6 @@ def l_estimator_parallel_v13(p, n, K, sample, n_jobs=-1, batch_size=None, num_ne
 
 # quadratic embedding
 def compute_q_dimension_raw(k, data, indices, K, p):
-
-    # NOTE: the neighbor query requests K+1 points (including the point itself),
-    # but only the first K rows are used here, i.e. the center plus its K-1 nearest
-    # other observations. So K denotes the total number of local rows (center included),
-    # not the number of neighbors excluding the center.
     
     neighbors_pca = data[indices[k, 0:K]]
     center = np.mean(neighbors_pca, axis=0)
@@ -436,8 +431,6 @@ def compute_q_dimension_raw(k, data, indices, K, p):
 def process_q_batch_raw(batch_indices, data, indices, K, p):
     return [compute_q_dimension_raw(k, data, indices, K, p) for k in batch_indices]
 
-# Quadratic-embedding estimator (QE). Sanity check on S^2: SphereSampler(n=1000, d=2, p=5).sample_fast(),
-# K=50 -> expect ~2..
 def q_estimator_parallel_v13(p, n, K, sample, n_jobs=-1, batch_size=None, num_neighborhoods=100):
     data = sample
     knn_model = NearestNeighbors(n_neighbors=K + 1, algorithm='auto', n_jobs=n_jobs)
@@ -573,7 +566,6 @@ def compute_dimension_tls(k, data, indices, K, p):
 def process_tls(batch_indices, data, indices, K, p):
     return [compute_dimension_tls(k, data, indices, K, p) for k in batch_indices]
 
-# TLS estimator (v14: largest relative RSS drop). Same sanity check as QE: S^2 in R^5, K=50.
 def tls_estimator_parallel_v13(p, n, K, sample, n_jobs=-1, batch_size=None, num_neighborhoods=100):
     data = sample
     knn_model = NearestNeighbors(n_neighbors=K + 1, algorithm='auto', n_jobs=n_jobs)
@@ -793,7 +785,7 @@ def CAPCA(p, n, K, sample):
 
     return np.mean(dimensions)
 
-# Reference sampler. Prefer sample_fast() (exact uniform sampling on S^d via skdim).
+
 class SphereSampler:
     def __init__(self, n=1500, d=2, p=3, R=1, sigma=0.0, seed=None):
         self.n = n
@@ -926,10 +918,7 @@ class CosSinSampler:
         self.translation = np.zeros(2*d)
 
         # Estimate upper bound of Jacobian norm for rejection sampling
-        self.Jmax = (
-            2 * np.pi *
-            np.sqrt((abs(R) + abs(r))**2 + (abs(r * k))**2)
-        ) ** d
+        self.Jmax = 4 * np.pi * (abs(R) + abs(r) * (1 + abs(k))) ** d
 
     def embedding(self, X):
         X = np.asarray(X)
@@ -1321,9 +1310,6 @@ class CylinderSampler:
 
     def f_nonuniform_density(self, x):
         return np.linalg.norm(x, axis=1)
-        
-    def _Jmax(self):
-        return self.R
 
     def phi_inverse(self, theta):
         """
@@ -1347,7 +1333,7 @@ class CylinderSampler:
     def sample(self, M=None, uniform=True):
         if M is None:
             if uniform:
-                M = self._Jmax()
+                M = self.f_uniform_density(None) / math.pi / 2 / self.h * 1.1  # heuristic
             else:
                 M = 1
 
@@ -1361,7 +1347,7 @@ class CylinderSampler:
 
             xs = self.phi_inverse(params)
             if uniform:
-                densities = np.ones(self.n)
+                densities = self.f_uniform_density(None) * np.ones(self.n)
             else:
             # Beta parameters for theta and height (adjust to control skewness)
                 alpha_theta = 2.0
@@ -1449,15 +1435,15 @@ class HelixSampler:
         return x
 
     def J_phi_inverse(self, theta):
-        return np.full(theta.shape[0], np.sqrt(self.R**2 + (self.h / (2 * math.pi))**2))
-        
-    def _Jmax(self):
-        return np.sqrt(self.R**2 + (self.h / (2 * math.pi))**2)
+        # Jacobian is constant and related to the helix's radius and height
+        Js = np.zeros(theta.shape[0])
+        Js = Js + self.R ** 2 + (self.h / (2 * math.pi)) ** 2
+        return Js
 
     def sample(self, M=None, uniform=True):
         if M is None:
             if uniform:
-                M = self._Jmax()
+                M = self.f_uniform_density(None) / math.pi / 2 / self.num * 1.1  # heuristic
             else:
                 M = 1
 
@@ -1468,7 +1454,7 @@ class HelixSampler:
             theta = np.random.uniform(0, 2 * math.pi * self.num, (self.n, 1))
             xs = self.phi_inverse(theta)
             if uniform:
-                densities = np.ones(self.n)
+                densities = self.f_uniform_density(None) * np.ones(self.n)
             else:
                 # Beta distribution parameters (tweak these to adjust skewness)
                 alpha = 2.0
@@ -1529,9 +1515,6 @@ class SwissRollSampler:
     def f_nonuniform_density(self, x):
         # Uniform density on the surface of a cylinder
         return np.linalg.norm(x, axis=1)
-        
-    def _Jmax(self):
-        return np.sqrt(1 + max(self.a**2, self.b**2))
     
     def phi_inverse(self, theta):
         """
@@ -1556,13 +1539,13 @@ class SwissRollSampler:
         """
         Jacobian of the inverse map for the Swiss roll parametrization.
         """
-        Js = np.sqrt(1 + theta[:, 0]**2)
+        Js = theta[:, 0] ** 2
         return Js
 
     def sample(self, M=None, uniform=True):
         if M is None:
             if uniform:
-                M = self._Jmax()
+                M = self.f_uniform_density(None) / (self.b - self.a) / (self.v2 - self.v1) * 1.1  # heuristic
             else:
                 M = 1
 
@@ -1576,7 +1559,7 @@ class SwissRollSampler:
 
             xs = self.phi_inverse(theta)
             if uniform:
-                densities = np.ones(self.n)
+                densities = self.f_uniform_density(None) * np.ones(self.n)
             else:
                 # Beta params for first component (adjust to desired skew/shape)
                 alpha1, beta1 = 2.0, 5.0
@@ -1665,17 +1648,18 @@ class MobiusBandSampler:
         return x
 
     def J_phi_inverse(self, theta):
-        ang, t = theta[:, 0], theta[:, 1]
-        rho = self.R + 0.5 * t * np.cos(0.5 * ang)
-        return 0.5 * np.sqrt(rho**2 + t**2 / 16)
-        
-    def _Jmax(self):
-        return 0.5 * np.sqrt((self.R + self.w / 2)**2 + self.w**2 / 16)
+        """
+        Jacobian of the inverse map for the Mobius Band parametrization.
+        """
+        sin_values_half = np.sin(0.5 * theta[:, 0])
+        cos_values_half = np.cos(0.5 * theta[:, 0])
+        Js = (self.R + theta[:, 1] * cos_values_half)**2 + theta[:, 1]**2 / 4
+        return Js
 
     def sample(self, M=None, uniform=True):
         if M is None:
             if uniform:
-                M = self._Jmax()
+                M = self.f_uniform_density(None) / 2 / math.pi / 2 / self.w * 1.1  # heuristic
             else:
                 M = 1
 
@@ -1689,7 +1673,7 @@ class MobiusBandSampler:
 
             xs = self.phi_inverse(theta)
             if uniform:
-                densities = np.ones(self.n)
+                densities = self.f_uniform_density(None) * np.ones(self.n)
             else:
             # Beta parameters for the first component (angle in [0, 2π])
                 alpha_theta = 2.0
@@ -1782,22 +1766,19 @@ class TorusSampler:
         x[:, 2] = self.r * sin_values_v
 
         return x
-        
-    def _Jmax(self):
-        return self.r * (self.R + self.r)
 
     def J_phi_inverse(self, theta):
         """
         Jacobian of the inverse map for the Torus parametrization.
         """
         cos_values_v = np.cos(theta[:, 1])
-        Js = self.r * (self.R + self.r * cos_values_v)
+        Js = self.r**2 * (self.R + self.r * cos_values_v)**2
         return Js
 
     def sample(self, M=None, uniform=True):
         if M is None:
             if uniform:
-                M = self._Jmax()
+                M = self.f_uniform_density(None) / 2 / math.pi * 1.1  # heuristic
             else:
                 M = 1
 
@@ -1810,7 +1791,7 @@ class TorusSampler:
 
             xs = self.phi_inverse(theta)
             if uniform:
-                densities = np.ones(self.n)
+                densities = self.f_uniform_density(None) * np.ones(self.n)
             else:
             # Beta parameters for both dimensions (adjust as needed)
                 alpha_1, beta_1 = 2.0, 5.0  # skewed toward 0 for first dim
@@ -1896,21 +1877,24 @@ class HyperbolicSurfaceSampler:
         return x
 
     def J_phi_inverse(self, theta):
-        u, v = theta[:, 0], theta[:, 1]
-        ch, sh = np.cosh(v), np.sinh(v)
-        inner = (self.c**2 * ch**2 * (self.b**2 * np.cos(u)**2 + self.a**2 * np.sin(u)**2)
-                 + self.a**2 * self.b**2 * sh**2)
-        return ch * np.sqrt(inner)
+        """
+        Jacobian of the inverse map for the Hyperbolic surface parametrization.
+        """
+        sin_values = np.sin(theta[:, 0])
+        cos_values = np.cos(theta[:, 0])
+
+        sinh_values = np.sinh(theta[:, 1])
+        cosh_values = np.cosh(theta[:, 1])
         
-    def _Jmax(self):
-        ch, sh = np.cosh(self.h), np.sinh(self.h)
-        return ch * np.sqrt(self.c**2 * ch**2 * max(self.a**2, self.b**2)
-                            + self.a**2 * self.b**2 * sh**2)
+        Js = cosh_values ** 2 * (self.a ** 2 * sin_values ** 2 + self.b ** 2 * cos_values ** 2) * \
+             (sinh_values ** 2 * (self.a ** 2 * cos_values ** 2 + self.b ** 2 * sin_values ** 2) + self.c ** 2 * cosh_values ** 2)
+    
+        return Js
 
     def sample(self, M=None, uniform=True):
         if M is None:
             if uniform:
-                M = self._Jmax()
+                M = self.f_uniform_density(None) / 2 / math.pi / 2 / self.h * 1.1  # heuristic
             else:
                 M = 1
 
@@ -1924,7 +1908,7 @@ class HyperbolicSurfaceSampler:
 
             xs = self.phi_inverse(theta)
             if uniform:
-                densities = np.ones(self.n)
+                densities = self.f_uniform_density(None) * np.ones(self.n)
             else:
             # Beta parameters — tweak to control shape/skewness
                 alpha_theta, beta_theta = 2.0, 2.0  # symmetric Beta for angle
