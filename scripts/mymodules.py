@@ -1944,11 +1944,4 @@ class HyperbolicSurfaceSampler:
         )
 
 
-# Note: A few samplers with "uniform" in their names may not produce
-# exactly uniform distributions due to inaccuracies in the upper
-# Jacobian factors used in rejection sampling.
-# However, the resulting distributions are still approximately uniform,
-# and exact uniformity is neither claimed in the manuscript nor
-# required for the experimental comparisons. The original
-# implementations are retained to ensure reproducibility of the
-# reported results.
+
