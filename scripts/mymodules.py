@@ -692,7 +692,7 @@ def tls_estimator_parallel_v14(p, n, K, sample, n_jobs=-1, batch_size=None, num_
     knn_model.fit(data)
     _, indices = knn_model.kneighbors(data)
 
-    if K <= p * (p - 1) / 2 + 1: # we need K - (p - 1)p/2 - 1 > 0
+    if K <= p * (p + 1) / 2:
         val = (-1 + math.sqrt(1 + 8 * K)) / 2
         if val.is_integer():
             p = int(val) - 1
