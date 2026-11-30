@@ -38,7 +38,7 @@ if True:
     alphas = [1.01, 1.2, 1.4, 1.6, 1.8, 2, 4, 6, 8, 10] # the same as recirpocal
     # K fixed at 100, DanCo at 10, Wasserstein at 5; change n correspondingly
     for K in [5, 10, 20, 30, 40, 50, 100, 200, 500, 750]:
-        K = 100 # K / n must be small enough to capture the local structure; also K shall be large enough for high-quality local estimation; when n is fixed, we shall choose K carefully
+        # K = 100 # K / n must be small enough to capture the local structure; also K shall be large enough for high-quality local estimation; when n is fixed, we shall choose K carefully
         for index in range(0, 100):
             sampler = SphereSampler(n=n, d=d, p=p, R=R, seed=index, sigma = 0.0)
             sample = sampler.sample_fast()
