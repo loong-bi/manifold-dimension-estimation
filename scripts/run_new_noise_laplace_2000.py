@@ -107,8 +107,8 @@ if True:
                         # print("correction failure")
                         # continue
             
-            MLE = skdim.id.MLE().fit_transform_pw(sample, n_neighbors = Ks[count], n_jobs=-1)
-            hp_02[_type, count] = np.mean(MLE)
+            # MLE = skdim.id.MLE().fit_transform_pw(sample, n_neighbors = Ks[count], n_jobs=-1)
+            # hp_02[_type, count] = np.mean(MLE)
             
             # try:
                 # DanCo = skdim.id.DANCo(k=Ks_DanCo[count]).fit(sample)
@@ -126,8 +126,8 @@ if True:
                         # print("correction failure")
                         # continue
         
-            MADA = skdim.id.MADA().fit_transform_pw(sample, n_neighbors=Ks[count], n_jobs=-1)
-            hp_04[_type, count] = np.mean(MADA)
+            # MADA = skdim.id.MADA().fit_transform_pw(sample, n_neighbors=Ks[count], n_jobs=-1)
+            # hp_04[_type, count] = np.mean(MADA)
             # TLE = skdim.id.TLE().fit_transform_pw(sample, n_neighbors=Ks[count], n_jobs=-1)
             # hp_05[_type, count] = np.mean(TLE)
             # # hp_07[_type, count] = ESS(-1, ps[_type], n, Ks[count], sample)
@@ -148,49 +148,49 @@ if True:
                         # print("correction failure")
                         # continue
                         
-            # try:
-                # if _type in [12, 13, 14, 15, 16, 17]:
-                    # _Ks = Ks_01
-                # if _type in [0, 3, 6, 9, 10, 11]:
-                    # _Ks = Ks_02
-                # if _type in [1, 4, 7]:
-                    # _Ks = Ks_03
-                # if _type in [2, 5, 8]:
-                    # _Ks = Ks_04
-                # hp_16[_type, count] = q_estimator_parallel_v13(ps[_type], n, _Ks[count], sample, num_neighborhoods=n)
-            # except Exception as e:
-                # print(e)
-                # while True:
-                    # try:
-                        # data = sample + np.random.normal(0, 1e-12, size=sample.shape)
-                        # hp_16[_type, count] = q_estimator_parallel_v13(ps[_type], n, _Ks[count], data, num_neighborhoods=n)
-                        # print("correction success")
-                        # break
-                    # except Exception as e:
-                        # print("correction failure")
-                        # continue
+            try:
+                if _type in [12, 13, 14, 15, 16, 17]:
+                    _Ks = Ks_01
+                if _type in [0, 3, 6, 9, 10, 11]:
+                    _Ks = Ks_02
+                if _type in [1, 4, 7]:
+                    _Ks = Ks_03
+                if _type in [2, 5, 8]:
+                    _Ks = Ks_04
+                hp_16[_type, count] = q_estimator_parallel_v13(ps[_type], n, _Ks[count], sample, num_neighborhoods=n)
+            except Exception as e:
+                print(e)
+                while True:
+                    try:
+                        data = sample + np.random.normal(0, 1e-12, size=sample.shape)
+                        hp_16[_type, count] = q_estimator_parallel_v13(ps[_type], n, _Ks[count], data, num_neighborhoods=n)
+                        print("correction success")
+                        break
+                    except Exception as e:
+                        print("correction failure")
+                        continue
                         
-            # try:
-                # if _type in [12, 13, 14, 15, 16, 17]:
-                    # _Ks = Ks_01
-                # if _type in [0, 3, 6, 9, 10, 11]:
-                    # _Ks = Ks_02
-                # if _type in [1, 4, 7]:
-                    # _Ks = Ks_03
-                # if _type in [2, 5, 8]:
-                    # _Ks = Ks_04
-                # hp_17[_type, count] = tls_estimator_parallel_v14(ps[_type], n, _Ks[count], sample, num_neighborhoods=n)
-            # except Exception as e:
-                # print(e)
-                # while True:
-                    # try:
-                        # data = sample + np.random.normal(0, 1e-12, size=sample.shape)
-                        # hp_17[_type, count] = tls_estimator_parallel_v14(ps[_type], n, _Ks[count], data, num_neighborhoods=n)
-                        # print("correction success")
-                        # break
-                    # except Exception as e:
-                        # print("correction failure")
-                        # continue
+            try:
+                if _type in [12, 13, 14, 15, 16, 17]:
+                    _Ks = Ks_01
+                if _type in [0, 3, 6, 9, 10, 11]:
+                    _Ks = Ks_02
+                if _type in [1, 4, 7]:
+                    _Ks = Ks_03
+                if _type in [2, 5, 8]:
+                    _Ks = Ks_04
+                hp_17[_type, count] = tls_estimator_parallel_v14(ps[_type], n, _Ks[count], sample, num_neighborhoods=n)
+            except Exception as e:
+                print(e)
+                while True:
+                    try:
+                        data = sample + np.random.normal(0, 1e-12, size=sample.shape)
+                        hp_17[_type, count] = tls_estimator_parallel_v14(ps[_type], n, _Ks[count], data, num_neighborhoods=n)
+                        print("correction success")
+                        break
+                    except Exception as e:
+                        print("correction failure")
+                        continue
 
 
     hps = {
@@ -226,7 +226,7 @@ if True:
     ranges = np.zeros((17, 36)) # one row per estimator, two bounds for every manifold, now the other way around!
     
     for index_01 in range(18):
-        for index_02 in [1, 3]: # local PCA, MLE, DanCo, TLE, (TwoNN), ABID, Wasserstein, CA-PCA, QE, TLS
+        for index_02 in [15, 16]: # local PCA, MLE, DanCo, TLE, (TwoNN), ABID, Wasserstein, CA-PCA, QE, TLS
             window = 3  # size of the sliding window
             sd_min = np.inf
             k_min = 0
@@ -344,7 +344,7 @@ if True:
             
             
             
-            for estimator in [1, 3]:
+            for estimator in [15, 16]:
                 dim = []
                 
                 if estimator == 2:
@@ -471,17 +471,17 @@ if True:
                 print(n, estimator, np.mean(dim))
 
 
-    np.savetxt("comparison_noise3_2000_01.csv", ds_01, delimiter=",")
-    np.savetxt("comparison_noise3_2000_02.csv", ds_02, delimiter=",")
-    np.savetxt("comparison_noise3_2000_03.csv", ds_03, delimiter=",")
-    np.savetxt("comparison_noise3_2000_04.csv", ds_04, delimiter=",")
-    np.savetxt("comparison_noise3_2000_05.csv", ds_05, delimiter=",")
-    np.savetxt("comparison_noise3_2000_06.csv", ds_06, delimiter=",")
-    np.savetxt("comparison_noise3_2000_07.csv", ds_07, delimiter=",")
-    np.savetxt("comparison_noise3_2000_08.csv", ds_08, delimiter=",")
-    np.savetxt("comparison_noise3_2000_09.csv", ds_09, delimiter=",")
-    np.savetxt("comparison_noise3_2000_10.csv", ds_10, delimiter=",")
-    np.savetxt("comparison_noise3_2000_15.csv", ds_15, delimiter=",")
+    # np.savetxt("comparison_noise3_2000_01.csv", ds_01, delimiter=",")
+    # np.savetxt("comparison_noise3_2000_02.csv", ds_02, delimiter=",")
+    # np.savetxt("comparison_noise3_2000_03.csv", ds_03, delimiter=",")
+    # np.savetxt("comparison_noise3_2000_04.csv", ds_04, delimiter=",")
+    # np.savetxt("comparison_noise3_2000_05.csv", ds_05, delimiter=",")
+    # np.savetxt("comparison_noise3_2000_06.csv", ds_06, delimiter=",")
+    # np.savetxt("comparison_noise3_2000_07.csv", ds_07, delimiter=",")
+    # np.savetxt("comparison_noise3_2000_08.csv", ds_08, delimiter=",")
+    # np.savetxt("comparison_noise3_2000_09.csv", ds_09, delimiter=",")
+    # np.savetxt("comparison_noise3_2000_10.csv", ds_10, delimiter=",")
+    # np.savetxt("comparison_noise3_2000_15.csv", ds_15, delimiter=",")
     np.savetxt("comparison_noise3_2000_16.csv", ds_16, delimiter=",")
     np.savetxt("comparison_noise3_2000_17.csv", ds_17, delimiter=",")
 
