@@ -7,7 +7,7 @@ alphas = [1.01, 1.2, 1.4, 1.6, 1.8, 2, 4, 6, 8, 10]
 Ks = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
 Ks_extra = [275, 300, 325, 350, 375, 400, 425, 450, 475, 500]
 Ks_DanCo = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20]
-ps = [616]
+ps = [617]
 if True:
     hp_01 = np.zeros((18, 10))
     hp_02 = np.zeros((18, 10))
@@ -20,12 +20,9 @@ if True:
     hp_06 = np.zeros((18, 10))
     hp_10 = np.zeros((18, 10))
     
-    hp_11 = np.zeros((18, 10))
-    hp_12 = np.zeros((18, 10))
-    hp_13 = np.zeros((18, 10))
-    hp_14 = np.zeros((18, 10))
-    
     hp_15 = np.zeros((18, 10))
+    hp_16 = np.zeros((18, 10))
+    hp_17 = np.zeros((18, 10))
     num = 0
     for _type in [0]:
         if _type == 0:
@@ -36,48 +33,48 @@ if True:
             y = data[:, -1].astype(int) 
             n = int(sample.shape[0])
         for count in range(10):
-            # try:
-                # lPCA = skdim.id.lPCA(ver='FO').fit_transform_pw(sample, n_neighbors = Ks[count], n_jobs=-1)
-                # hp_01[_type, count] = np.mean(lPCA)
-            # except Exception as e:
-                # print(e)
-                # while True:
-                    # try:
-                        # data = sample + np.random.normal(0, 1e-12, size=sample.shape)
-                        # lPCA = skdim.id.lPCA(ver='FO').fit_transform_pw(data, n_neighbors = Ks[count], n_jobs=-1)
-                        # hp_01[_type, count] = np.mean(lPCA)
-                        # print("correction success")
-                        # break
-                    # except Exception as e:
-                        # print("correction failure")
-                        # continue
+            try:
+                lPCA = skdim.id.lPCA(ver='FO').fit_transform_pw(sample, n_neighbors = Ks[count], n_jobs=-1)
+                hp_01[_type, count] = np.mean(lPCA)
+            except Exception as e:
+                print(e)
+                while True:
+                    try:
+                        data = sample + np.random.normal(0, 1e-12, size=sample.shape)
+                        lPCA = skdim.id.lPCA(ver='FO').fit_transform_pw(data, n_neighbors = Ks[count], n_jobs=-1)
+                        hp_01[_type, count] = np.mean(lPCA)
+                        print("correction success")
+                        break
+                    except Exception as e:
+                        print("correction failure")
+                        continue
             
-            # MLE = skdim.id.MLE().fit_transform_pw(sample, n_neighbors = Ks[count], n_jobs=-1)
-            # hp_02[_type, count] = np.mean(MLE)
+            MLE = skdim.id.MLE().fit_transform_pw(sample, n_neighbors = Ks[count], n_jobs=-1)
+            hp_02[_type, count] = np.mean(MLE)
             
-            # # try:
-                # # DanCo = skdim.id.DANCo(k=Ks_DanCo[count]).fit(sample)
-                # # hp_03[_type, count] = DanCo.dimension_
-            # # except Exception as e:
-                # # print(e)
-                # # while True:
-                    # # try:
-                        # # data = sample + np.random.normal(0, 1e-12, size=sample.shape)
-                        # # DanCo = skdim.id.DANCo(k=Ks_DanCo[count]).fit(data)
-                        # # hp_03[_type, count] = DanCo.dimension_
-                        # # print("correction success")
-                        # # break
-                    # # except Exception as e:
-                        # # print("correction failure")
-                        # # continue
+            try:
+                DanCo = skdim.id.DANCo(k=Ks_DanCo[count]).fit(sample)
+                hp_03[_type, count] = DanCo.dimension_
+            except Exception as e:
+                print(e)
+                while True:
+                    try:
+                        data = sample + np.random.normal(0, 1e-12, size=sample.shape)
+                        DanCo = skdim.id.DANCo(k=Ks_DanCo[count]).fit(data)
+                        hp_03[_type, count] = DanCo.dimension_
+                        print("correction success")
+                        break
+                    except Exception as e:
+                        print("correction failure")
+                        continue
         
-            # MADA = skdim.id.MADA().fit_transform_pw(sample, n_neighbors=Ks[count], n_jobs=-1)
-            # hp_04[_type, count] = np.mean(MADA)
-            # TLE = skdim.id.TLE().fit_transform_pw(sample, n_neighbors=Ks[count], n_jobs=-1)
-            # hp_05[_type, count] = np.mean(TLE)
+            MADA = skdim.id.MADA().fit_transform_pw(sample, n_neighbors=Ks[count], n_jobs=-1)
+            hp_04[_type, count] = np.mean(MADA)
+            TLE = skdim.id.TLE().fit_transform_pw(sample, n_neighbors=Ks[count], n_jobs=-1)
+            hp_05[_type, count] = np.mean(TLE)
             # hp_07[_type, count] = ESS(-1, ps[_type], n, Ks[count], sample)
-            # hp_08[_type, count] = ABID(-1, ps[_type], n, Ks[count], sample)
-            # hp_09[_type, count] = Wasserstein_new(-1, ps[_type], n, -1, sample, alphas[count])         
+            hp_08[_type, count] = ABID(-1, ps[_type], n, Ks[count], sample)
+            hp_09[_type, count] = Wasserstein_new(-1, ps[_type], n, -1, sample, alphas[count])         
         
             try:
                 hp_13[_type, count] = q_estimator_parallel_v13(ps[_type], n, Ks_extra[count], sample, num_neighborhoods=n)
@@ -216,7 +213,7 @@ if True:
                 y = data[:, -1].astype(int) 
                 n = int(sample.shape[0])
             
-            for estimator in [12, 13, 14]:
+            for estimator in [7]:
                 dim = []
                 
                 if estimator == 2:
@@ -342,11 +339,9 @@ if True:
     np.savetxt("isolet_08.csv", ds_08, delimiter=",")
     np.savetxt("isolet_09.csv", ds_09, delimiter=",")
     np.savetxt("isolet_10.csv", ds_10, delimiter=",")
-    np.savetxt("isolet_11.csv", ds_11, delimiter=",")
-    np.savetxt("isolet_12.csv", ds_12, delimiter=",")
-    np.savetxt("isolet_16.csv", ds_13, delimiter=",")
-    np.savetxt("isolet_17.csv", ds_14, delimiter=",")
     np.savetxt("isolet_15.csv", ds_15, delimiter=",")
+    np.savetxt("isolet_16.csv", ds_16, delimiter=",")
+    np.savetxt("isolet_17.csv", ds_17, delimiter=",")
 
 global_end_time = time.time()
 print(global_end_time - global_start_time)
