@@ -16,7 +16,7 @@ The code implements various algorithms and tools for estimating the intrinsic di
 | `run_n_new.py` | Benchmark Dimension Estimates versus Sample Sizes. |
 | `run_p_new.py` | Benchmark Dimension Estimates versus Ambient Dimensions. |
 | `run_noise_new.py` | Benchmark Dimension Estimates versus Gaussian Noise. |
-| `run_new_noise_uniform_500.py`<br>- `run_new_noise_uniform_2000.py`<br>- `run_new_noise_laplace_500.py`<br>- `run_new_noise_laplace_2000.py`| Benchmark Dimension Estimates versus Uniform and Laplace Noise. |
+| - `run_new_noise_uniform_500.py`<br>- `run_new_noise_uniform_2000.py`<br>- `run_new_noise_laplace_500.py`<br>- `run_new_noise_laplace_2000.py`| Benchmark Dimension Estimates versus Uniform and Laplace Noise. |
 | - `run_curvarture_01_new.py`<br>- `run_curvarture_02_new.py`<br>- `run_curvarture_03_new.py` | Benchmark Dimension Estimates versus Different Aspects of Curvature. |
 | `run_nc_new.py` | Demonstrate Noise-Curvature Dilemma Effect. |
 | - `run_new_uniform_500.py`<br>- `run_new_uniform_2000.py`<br>- `run_new_nonuniform_500.py`<br>- `run_new_nonuniform_2000.py`<br>- `run_new_noise_500.py`<br>- `run_new_noise_2000.py` | Compare Dimension Estimates across Simulated Datasets. |
