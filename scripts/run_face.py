@@ -75,14 +75,14 @@ if True:
             hp_09[_type, count] = Wasserstein_new(-1, ps[_type], n, -1, sample, alphas[count])         
         
             try:
-                hp_13[_type, count] = q_estimator_parallel_v13(ps[_type], n, Ks_extra[count], sample, num_neighborhoods=n)
-                print(hp_13[_type, count])
+                hp_16[_type, count] = q_estimator_parallel_v13(ps[_type], n, Ks_extra[count], sample, num_neighborhoods=n)
+                print(hp_16[_type, count])
             except Exception as e:
                 print(e)
                 while True:
                     try:
                         data = sample + np.random.normal(0, 1e-12, size=sample.shape)
-                        hp_13[_type, count] = q_estimator_parallel_v13(ps[_type], n, Ks_extra[count], data, num_neighborhoods=n)
+                        hp_16[_type, count] = q_estimator_parallel_v13(ps[_type], n, Ks_extra[count], data, num_neighborhoods=n)
                         print("correction success")
                         break
                     except Exception as e:
@@ -91,14 +91,14 @@ if True:
         
         
             try:
-                hp_14[_type, count] = tls_estimator_parallel_v14(ps[_type], n, Ks_extra[count], sample, num_neighborhoods=n)
-                print(hp_14[_type, count])
+                hp_17[_type, count] = tls_estimator_parallel_v14(ps[_type], n, Ks_extra[count], sample, num_neighborhoods=n)
+                print(hp_17[_type, count])
             except Exception as e:
                 print(e)
                 while True:
                     try:
                         data = sample + np.random.normal(0, 1e-12, size=sample.shape)
-                        hp_14[_type, count] = tls_estimator_parallel_v14(ps[_type], n, Ks_extra[count], data, num_neighborhoods=n)
+                        hp_17[_type, count] = tls_estimator_parallel_v14(ps[_type], n, Ks_extra[count], data, num_neighborhoods=n)
                         print("correction success")
                         break
                     except Exception as e:
@@ -132,10 +132,10 @@ if True:
         7:hp_08,
         8:hp_09,
         9:hp_10,
-        10:hp_11,
-        11:hp_12,
-        12:hp_13,
-        13:hp_14,
+
+
+        15:hp_16,
+        16:hp_17,
         14:hp_15
     }
     
@@ -149,16 +149,14 @@ if True:
     ds_08 = np.zeros((18, 100))
     ds_09 = np.zeros((18, 100))
     ds_10 = np.zeros((18, 100))
-    ds_11 = np.zeros((18, 100))
-    ds_12 = np.zeros((18, 100))
-    ds_13 = np.zeros((18, 100))
-    ds_14 = np.zeros((18, 100))
     ds_15 = np.zeros((18, 100))
+    ds_16 = np.zeros((18, 100))
+    ds_17 = np.zeros((18, 100))
 
-    ranges = np.zeros((15, 36)) # one row per estimator, two bounds for every manifold, now the other way around!
+    ranges = np.zeros((17, 36)) # one row per estimator, two bounds for every manifold, now the other way around!
     
     for index_01 in [0]:
-        for index_02 in range(15):
+        for index_02 in hps:
             window = 3  # size of the sliding window
             sd_min = np.inf
             k_min = 0
@@ -191,11 +189,9 @@ if True:
         7:ds_08,
         8:ds_09,
         9:ds_10,
-        10:ds_11,
-        11:ds_12,
-        12:ds_13,
-        13:ds_14, 
-        14:ds_15
+        14:ds_15,
+        15:ds_16,
+        16:ds_17
     }
 
     num = 0
@@ -204,14 +200,12 @@ if True:
     
         for index in [0]:
             if _type == 0:
-                # Load ISOLET data
-                data = np.loadtxt('isolet1+2+3+4.data', delimiter=',')
-                # Separate features and labels
-                sample = data[:, :-1]               # Feature matrix (num_samples, 616)
-                y = data[:, -1].astype(int) 
+                _data = loadmat('isomap.mat')
+                images = _data['images']
+                sample = images.T
                 n = int(sample.shape[0])
             
-            for estimator in [7]:
+            for estimator in [15, 16]:
                 dim = []
                 
                 if estimator == 2:
@@ -220,9 +214,9 @@ if True:
                     parameters = alphas[int(ranges[estimator, _type * 2]):int(ranges[estimator, _type * 2 + 1])] # need to check
                 if estimator in [5, 9]:
                     parameters = [0]
-                if estimator in [12, 13]:
+                if estimator in [15, 16]:
                     parameters = Ks_extra[int(ranges[estimator, _type * 2]):int(ranges[estimator, _type * 2 + 1])]
-                if estimator not in [2, 5, 8, 9, 12, 13]:
+                if estimator not in [2, 5, 8, 9, 15, 16]:
                     parameters = Ks[int(ranges[estimator, _type * 2]):int(ranges[estimator, _type * 2 + 1])]
                 
                 for K in parameters:
@@ -275,7 +269,7 @@ if True:
                     if estimator == 8:
                         dim.append(np.mean(Wasserstein_new(-1, ps[_type], n, -1, sample, K)))
                     
-                    if estimator == 12:
+                    if estimator == 15:
                         try:
                             dim.append(q_estimator_parallel_v13(ps[_type], n, K, sample, num_neighborhoods=n))
                         except Exception as e:
@@ -290,7 +284,7 @@ if True:
                                     print("correction failure")
                                     continue
                     
-                    if estimator == 13:
+                    if estimator == 16:
                         try:
                             dim.append(tls_estimator_parallel_v14(ps[_type], n, K, sample, num_neighborhoods=n))
                         except Exception as e:
@@ -327,20 +321,8 @@ if True:
                 print(n, estimator, np.mean(dim))
 
 
-    np.savetxt("images_01.csv", ds_01, delimiter=",")
-    np.savetxt("images_02.csv", ds_02, delimiter=",")
-    np.savetxt("images_03.csv", ds_03, delimiter=",")
-    np.savetxt("images_04.csv", ds_04, delimiter=",")
-    np.savetxt("images_05.csv", ds_05, delimiter=",")
-    np.savetxt("images_06.csv", ds_06, delimiter=",")
-    np.savetxt("images_07.csv", ds_07, delimiter=",")
-    np.savetxt("images_08.csv", ds_08, delimiter=",")
-    np.savetxt("images_09.csv", ds_09, delimiter=",")
-    np.savetxt("images_10.csv", ds_10, delimiter=",")
-    np.savetxt("images_15.csv", ds_15, delimiter=",")
     np.savetxt("images_16.csv", ds_16, delimiter=",")
     np.savetxt("images_17.csv", ds_17, delimiter=",")
 
 global_end_time = time.time()
 print(global_end_time - global_start_time)
-
